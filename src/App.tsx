@@ -13,6 +13,8 @@ import {
   FileText,
   ArrowUp,
   Code2,
+  MessageCircle,
+  ExternalLink,
 } from 'lucide-react';
 import { CHAPTERS } from './data/chapters';
 import { BlockRenderer } from './components/BlockRenderer';
@@ -20,11 +22,25 @@ import { ExercisesSection } from './components/ExercisesSection';
 import { QuizSection } from './components/QuizSection';
 import { RichText } from './components/RichText';
 import type { ContentBlock } from './types/lesson';
+import { createChapterPageUrl, createChatGptTutorUrl } from './utils/chatgptTutor';
 
 const STORAGE_COMPLETED_KEY = 'cpp_notes_completed_v1';
 const STORAGE_SCORES_KEY = 'cpp_notes_scores_v1';
 const STORAGE_THEME_KEY = 'cpp_notes_theme_v1';
 const STORAGE_ACTIVE_KEY = 'cpp_notes_active_ch_v1';
+
+function getInitialChapterId(): string {
+  const requestedChapterId = new URLSearchParams(window.location.search).get('chapter');
+  if (requestedChapterId && CHAPTERS.some((chapter) => chapter.id === requestedChapterId)) {
+    return requestedChapterId;
+  }
+
+  try {
+    return localStorage.getItem(STORAGE_ACTIVE_KEY) || CHAPTERS[0].id;
+  } catch {
+    return CHAPTERS[0].id;
+  }
+}
 
 interface SearchResult {
   chapterId: string;
@@ -66,13 +82,7 @@ function getSearchableBlockText(block: ContentBlock): string {
 }
 
 export function App() {
-  const [activeChapterId, setActiveChapterId] = useState<string>(() => {
-    try {
-      return localStorage.getItem(STORAGE_ACTIVE_KEY) || CHAPTERS[0].id;
-    } catch {
-      return CHAPTERS[0].id;
-    }
-  });
+  const [activeChapterId, setActiveChapterId] = useState<string>(getInitialChapterId);
 
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     try {
@@ -103,6 +113,7 @@ export function App() {
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [chatGptModalOpen, setChatGptModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [showScrollTop, setShowScrollTop] = useState(false);
 
@@ -142,6 +153,7 @@ export function App() {
       } else if (e.key === 'Escape') {
         setSearchOpen(false);
         setSidebarOpen(false);
+        setChatGptModalOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -150,6 +162,10 @@ export function App() {
 
   const activeIndex = CHAPTERS.findIndex((c) => c.id === activeChapterId);
   const chapter = CHAPTERS[activeIndex >= 0 ? activeIndex : 0];
+  const chatGptTutorUrl = useMemo(
+    () => createChatGptTutorUrl(chapter, createChapterPageUrl(chapter.id)),
+    [chapter]
+  );
   const prevChapter = activeIndex > 0 ? CHAPTERS[activeIndex - 1] : null;
   const nextChapter = activeIndex < CHAPTERS.length - 1 ? CHAPTERS[activeIndex + 1] : null;
 
@@ -234,6 +250,10 @@ export function App() {
 
   const selectChapter = (id: string, targetSectionId?: string) => {
     setActiveChapterId(id);
+    const url = new URL(window.location.href);
+    url.searchParams.set('chapter', id);
+    url.hash = '';
+    window.history.replaceState(null, '', url);
     setSidebarOpen(false);
     setSearchOpen(false);
     window.setTimeout(() => {
@@ -530,18 +550,30 @@ export function App() {
                 )}
               </div>
 
-              <button
-                type="button"
-                onClick={() => toggleCompleted(chapter.id)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-                  isCompleted
-                    ? 'bg-emerald-600 text-white shadow-sm'
-                    : 'border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-500'
-                }`}
-              >
-                <CheckCircle2 className="w-4 h-4" />
-                <span>{isCompleted ? 'مطالعه شده' : 'علامت‌گذاری به عنوان خوانده‌شده'}</span>
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setChatGptModalOpen(true)}
+                  aria-label="آموزش این فصل با ChatGPT"
+                  title="آموزش این فصل با ChatGPT"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-teal-300 dark:border-teal-800 px-2.5 py-1.5 text-xs font-semibold text-teal-800 dark:text-teal-200 hover:bg-teal-50 dark:hover:bg-teal-950/40 transition cursor-pointer"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>آموزش با ChatGPT</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleCompleted(chapter.id)}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                    isCompleted
+                      ? 'bg-emerald-600 text-white shadow-sm'
+                      : 'border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-500'
+                  }`}
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>{isCompleted ? 'مطالعه شده' : 'علامت‌گذاری به عنوان خوانده‌شده'}</span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -706,6 +738,58 @@ export function App() {
               )}
             </div>
           </div>
+        </div>
+      )}
+
+      {chatGptModalOpen && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center px-4 py-6">
+          <button
+            type="button"
+            aria-label="بستن پنجره"
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs cursor-default"
+            onClick={() => setChatGptModalOpen(false)}
+          />
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="chatgpt-dialog-title"
+            dir="rtl"
+            className="relative w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 shadow-2xl"
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-200">
+                <MessageCircle className="h-5 w-5" />
+              </span>
+              <h2 id="chatgpt-dialog-title" className="text-base font-bold text-slate-900 dark:text-white">
+                رفتن به ChatGPT؟
+              </h2>
+            </div>
+            <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
+              چکیده و لینک همین فصل در پیام آماده قرار می‌گیرد. صفحهٔ ChatGPT در زبانهٔ جدید باز می‌شود؛ برای شروع آموزش، پیام را آنجا ارسال کن.
+            </p>
+            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+              برای ادامه، اتصال اینترنت و ورود به حساب ChatGPT لازم است.
+            </p>
+            <div className="mt-5 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setChatGptModalOpen(false)}
+                className="rounded-xl border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer"
+              >
+                انصراف
+              </button>
+              <a
+                href={chatGptTutorUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setChatGptModalOpen(false)}
+                className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-3.5 py-2 text-sm font-bold text-white hover:bg-teal-800 transition"
+              >
+                ورود به ChatGPT
+                <ExternalLink className="h-4 w-4" />
+              </a>
+            </div>
+          </section>
         </div>
       )}
 
