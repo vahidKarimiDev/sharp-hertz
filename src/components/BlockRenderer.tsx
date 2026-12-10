@@ -201,6 +201,7 @@ export const BlockRenderer: React.FC<BlockRendererProps> = ({ block }) => {
           title={block.title}
           description={block.description}
           initialCode={block.code}
+          draftStorageKey={`cpp_notes_draft_lesson_v1_${block.id}`}
           sampleInput={block.sampleInput}
           expectedOutput={block.expectedOutput}
           pdfNote={block.pdfNote}

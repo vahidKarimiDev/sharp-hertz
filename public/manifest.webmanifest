@@ -1,0 +1,20 @@
+{
+  "name": "درس‌نامهٔ تعاملی الگوریتم و C++",
+  "short_name": "درس‌نامهٔ C++",
+  "description": "یادگیری الگوریتم و برنامه‌نویسی C++ با درس، مثال، تمرین و آزمون.",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f4ef",
+  "theme_color": "#176b63",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

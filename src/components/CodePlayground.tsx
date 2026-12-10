@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Play,
   Copy,
@@ -31,6 +31,7 @@ interface CodePlaygroundProps {
   title: string;
   description?: string;
   initialCode: string;
+  draftStorageKey?: string;
   sampleInput?: string;
   expectedOutput?: string;
   pdfNote?: string;
@@ -43,10 +44,33 @@ function normalizeOutput(output: string): string {
   return output.replace(/\r\n?/g, '\n').trim().replace(/\s+/g, ' ');
 }
 
+function readDraft(storageKey: string | undefined, code: string, stdin: string) {
+  if (!storageKey) return { code, stdin };
+  try {
+    const stored = localStorage.getItem(storageKey);
+    if (!stored) return { code, stdin };
+    const value: unknown = JSON.parse(stored);
+    if (
+      typeof value === 'object' &&
+      value !== null &&
+      'code' in value &&
+      typeof value.code === 'string' &&
+      'stdin' in value &&
+      typeof value.stdin === 'string'
+    ) {
+      return { code: value.code, stdin: value.stdin };
+    }
+  } catch {
+    return { code, stdin };
+  }
+  return { code, stdin };
+}
+
 export const CodePlayground: React.FC<CodePlaygroundProps> = ({
   title,
   description,
   initialCode,
+  draftStorageKey,
   sampleInput = '',
   expectedOutput,
   pdfNote,
@@ -54,11 +78,17 @@ export const CodePlayground: React.FC<CodePlaygroundProps> = ({
   challengeMode = false,
   testCases = [],
 }) => {
-  const [code, setCode] = useState(initialCode);
-  const [stdin, setStdin] = useState(sampleInput);
+  const [initialDraft] = useState(() => readDraft(draftStorageKey, initialCode, sampleInput));
+  const [code, setCode] = useState(initialDraft.code);
+  const [stdin, setStdin] = useState(initialDraft.stdin);
+  const [draftDirty, setDraftDirty] = useState(
+    initialDraft.code !== initialCode || initialDraft.stdin !== sampleInput
+  );
   const [isEditing, setIsEditing] = useState(challengeMode);
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState('');
+  const [draftSaveError, setDraftSaveError] = useState(false);
+  const [draftSaved, setDraftSaved] = useState(false);
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<RunResult | null>(null);
   const [challengeResults, setChallengeResults] = useState<ChallengeCaseResult[] | null>(null);
@@ -67,6 +97,22 @@ export const CodePlayground: React.FC<CodePlaygroundProps> = ({
   const [showTestInputs, setShowTestInputs] = useState(false);
   const editorRef = useRef<HTMLTextAreaElement>(null);
   const highlightedCodeRef = useRef<HTMLPreElement>(null);
+
+  useEffect(() => {
+    if (!draftStorageKey || !draftDirty) return;
+    const timeout = window.setTimeout(() => {
+      try {
+        const isDefault = code === initialCode && stdin === sampleInput;
+        if (isDefault) localStorage.removeItem(draftStorageKey);
+        else localStorage.setItem(draftStorageKey, JSON.stringify({ code, stdin }));
+        setDraftSaved(!isDefault);
+        setDraftSaveError(false);
+      } catch {
+        setDraftSaveError(true);
+      }
+    }, 400);
+    return () => window.clearTimeout(timeout);
+  }, [code, draftDirty, draftStorageKey, initialCode, sampleInput, stdin]);
 
   const handleCopy = async () => {
     try {
@@ -87,8 +133,18 @@ export const CodePlayground: React.FC<CodePlaygroundProps> = ({
   const handleReset = () => {
     setCode(initialCode);
     setStdin(sampleInput);
+    setDraftDirty(false);
     setResult(null);
     setChallengeResults(null);
+    setDraftSaved(false);
+    setDraftSaveError(false);
+    if (draftStorageKey) {
+      try {
+        localStorage.removeItem(draftStorageKey);
+      } catch {
+        setDraftSaveError(true);
+      }
+    }
   };
 
   const handleRun = async () => {
@@ -256,6 +312,9 @@ export const CodePlayground: React.FC<CodePlaygroundProps> = ({
               value={code}
               onChange={(e) => {
                 setCode(e.target.value);
+                setDraftDirty(true);
+                setDraftSaved(false);
+                setDraftSaveError(false);
                 if (challengeMode) setChallengeResults(null);
               }}
               onScroll={syncEditorScroll}
@@ -336,7 +395,17 @@ export const CodePlayground: React.FC<CodePlaygroundProps> = ({
               C++17 (GCC)
             </span>
           )}
+          {draftStorageKey && draftSaved && !draftSaveError && (
+            <span className="text-[11px] text-slate-500 dark:text-slate-400">
+              پیش‌نویس ذخیره شد
+            </span>
+          )}
         </div>
+      )}
+      {draftStorageKey && draftSaveError && (
+        <p role="status" className="border-t border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
+          ذخیرهٔ خودکار این پیش‌نویس در مرورگر ممکن نشد.
+        </p>
       )}
 
       {challengeMode && showTestInputs && (
@@ -371,7 +440,12 @@ export const CodePlayground: React.FC<CodePlaygroundProps> = ({
           </label>
           <textarea
             value={stdin}
-            onChange={(e) => setStdin(e.target.value)}
+            onChange={(e) => {
+              setStdin(e.target.value);
+              setDraftDirty(true);
+              setDraftSaved(false);
+              setDraftSaveError(false);
+            }}
             rows={2}
             placeholder="مثلاً: 12 5"
             className="code-editor w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"

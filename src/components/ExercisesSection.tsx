@@ -132,6 +132,7 @@ export const ExercisesSection: React.FC<ExercisesSectionProps> = ({ exercises, p
                     key={`challenge-${ex.id}`}
                     title={`محیط حل تمرین ${ex.number}`}
                     initialCode={ex.starterCode ?? DEFAULT_STARTER_CODE}
+                    draftStorageKey={`cpp_notes_draft_challenge_v1_${ex.id}`}
                     sampleInput={ex.sampleInput}
                     testCases={testCases}
                     challengeMode
@@ -144,6 +145,7 @@ export const ExercisesSection: React.FC<ExercisesSectionProps> = ({ exercises, p
                   <CodePlayground
                     title={`پاسخ تمرین ${ex.number}`}
                     initialCode={ex.solutionCode}
+                    draftStorageKey={`cpp_notes_draft_solution_v1_${ex.id}`}
                     sampleInput={ex.sampleInput}
                     expectedOutput={ex.expectedOutput}
                   />
