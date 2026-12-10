@@ -5,7 +5,7 @@ export const ch12: Chapter = {
   number: 12,
   partTitle: 'بخش چهارم: مفاهیم پیشرفته و گرافیک',
   title: 'فصل دوازدهم: مفاهیم پیشرفته در C++',
-  subtitle: 'فضاهای نام (namespace)، دستور using، ماکروها (#define)، ترجمه شرطی (#if)، #undef و توابع پورت سخت‌افزاری',
+  subtitle: 'فضاهای نام، پیوند با زبان C، ماکروها و ترجمهٔ شرطی و توابع پورت سخت‌افزاری',
   bookPages: '۱۹۷ تا ۲۰۴',
   pdfPages: '۲۰۶ تا ۲۱۳',
   estimatedMinutes: 25,
@@ -59,9 +59,32 @@ int main() {
     return 0;
 }`,
         },
+      ],
+    },
+    {
+      id: 'ch12-language-linkage',
+      title: '۱۲-۳ اجرای تابع‌های C++ از زبان‌های دیگر',
+      pdfPages: '۲۰۸',
+      blocks: [
         {
           type: 'paragraph',
-          text: 'دستور `extern "C"` برای اعلام پیوند با قرارداد نام‌گذاری و فراخوانی C به‌کار می‌رود؛ معمولاً برای اتصال ++C به تابع‌های C استفاده می‌شود. این دستور به‌تنهایی اتصال خودکار به پاسکال یا فرترن را تضمین نمی‌کند.',
+          text: 'برای فراخوانی تابع C++ از برنامه‌ای که با C نوشته شده، باید قرارداد پیوند و نام تابع با ABI مورد انتظار هماهنگ باشد. `extern "C"` نام‌گذاری به سبک C را درخواست می‌کند و از name mangling معمول C++ جلوگیری می‌کند؛ اما به‌تنهایی کتابخانه را نمی‌سازد یا سازگاری نوع‌ها و قرارداد فراخوانی با Pascal و Fortran را تضمین نمی‌کند.',
+        },
+        {
+          type: 'code',
+          id: 'ch12-ex-extern-c',
+          title: 'نمونه: تعریف تابع با پیوند C در فایل C++',
+          expectedOutput: '7',
+          code: `#include <iostream>
+
+extern "C" int add(int left, int right) {
+    return left + right;
+}
+
+int main() {
+    std::cout << add(3, 4);
+    return 0;
+}`,
         },
       ],
     },

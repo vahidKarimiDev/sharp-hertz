@@ -5,7 +5,7 @@ export const ch14: Chapter = {
   number: 14,
   partTitle: 'بخش پنجم: بانک مسائل حل‌شده و تمرین بیشتر',
   title: 'فصل چهاردهم: ۳۳ مسئله C++ همراه با پاسخ',
-  subtitle: 'مجموعه مسائل طبقه‌بندی‌شده فصل ۱۴ جزوه (مفاهیم پایه تا شئ‌گرایی و قالب‌ها) با اصلاح باگ‌ها و قابلیت اجرا',
+  subtitle: 'همهٔ ۳۳ مسئلهٔ فصل ۱۴ از مفاهیم پایه تا شئ‌گرایی و قالب‌ها، با اصلاح خطاهای نمونه‌های جزوه',
   bookPages: '۲۱۷ تا ۲۳۹',
   pdfPages: '۲۲۶ تا ۲۴۸',
   estimatedMinutes: 45,
@@ -18,6 +18,36 @@ export const ch14: Chapter = {
         {
           type: 'paragraph',
           text: 'در این بخش، مسئله‌های ۱ تا ۱۰ جزوه را دربارهٔ ورودی و خروجی، شرط‌ها و محاسبات تمرین می‌کنید. نمونه‌کدهای این بخش را می‌توانید اجرا و بررسی کنید.',
+        },
+        {
+          type: 'code',
+          id: 'ch14-p1',
+          title: 'مسئله ۱: چاپ پیام در چند سطر',
+          expectedOutput: 'Hello World!\nThis is my first program in C++.',
+          code: `#include <iostream>
+using namespace std;
+
+int main() {
+    cout << "Hello World!" << endl;
+    cout << "This is my first program in C++." << endl;
+    return 0;
+}`,
+        },
+        {
+          type: 'code',
+          id: 'ch14-p2',
+          title: 'مسئله ۲: دریافت دو عدد و چاپ مجموع آن‌ها',
+          sampleInput: '12 8',
+          expectedOutput: '20',
+          code: `#include <iostream>
+using namespace std;
+
+int main() {
+    int a, b;
+    cin >> a >> b;
+    cout << a + b;
+    return 0;
+}`,
         },
         {
           type: 'code',
@@ -37,6 +67,20 @@ int main() {
     c = a; a = b; b = c;
     cout << "After: " << a << "\\t" << b << endl;
     cout << "ASCII of " << ch << " = " << (int)ch << endl;
+    return 0;
+}`,
+        },
+        {
+          type: 'code',
+          id: 'ch14-p5',
+          title: 'مسئله ۵: محاسبهٔ یک عبارت با عملگرهای حسابی',
+          expectedOutput: '11',
+          pdfNote: 'چون همهٔ عملوندها از نوع صحیح‌اند، تقسیم `2 / 2` نتیجهٔ صحیح `1` می‌دهد؛ پس مقدار کل عبارت `11` است.',
+          code: `#include <iostream>
+using namespace std;
+
+int main() {
+    cout << (2 * 5) + (3 - 1) / 2;
     return 0;
 }`,
         },
@@ -66,29 +110,71 @@ int main() {
         },
         {
           type: 'code',
-          id: 'ch14-p8-10',
-          title: 'مسئله ۸ و ۱۰: ریشه‌های درجه دو و توان عدد بزرگ‌تر به کوچک‌تر',
-          sampleInput: '1 -5 6\n3 4',
-          expectedOutput: 'x1: 2\nx2: 3\nb^a = 64',
+          id: 'ch14-p8',
+          title: 'مسئله ۸: محاسبهٔ ریشه‌های حقیقی معادلهٔ درجهٔ دوم',
+          sampleInput: '1 -5 6',
+          expectedOutput: 'x1: 2\nx2: 3',
           code: `#include <iostream>
 #include <cmath>
 using namespace std;
 
 int main() {
-    float a, b, c, d;
+    double a, b, c, d;
     cin >> a >> b >> c;
+    if (a == 0) {
+        cout << "Not a quadratic equation.";
+        return 0;
+    }
+
     d = b * b - 4 * a * c;
     if (d >= 0) {
         cout << "x1: " << (-b - sqrt(d)) / (2 * a) << endl;
         cout << "x2: " << (-b + sqrt(d)) / (2 * a) << endl;
     } else {
-        cout << "Not Root.\\n";
+        cout << "No real roots.";
     }
+    return 0;
+}`,
+        },
+        {
+          type: 'code',
+          id: 'ch14-p9',
+          title: 'مسئله ۹: مقایسهٔ رمز واردشده با رمز تأیید',
+          sampleInput: '2468 2468',
+          expectedOutput: 'Right Password.',
+          description: 'برای حفظ سادگی تمرین، هر دو مقدار از ورودی خوانده می‌شوند؛ دستور پاک‌کردن صفحهٔ مخصوص ویندوز از نمونهٔ قدیمی حذف شده است.',
+          code: `#include <iostream>
+using namespace std;
 
-    int x, y;
-    cin >> x >> y;
-    if (x > y) cout << "a^b = " << pow(x, y);
-    else cout << "b^a = " << pow(y, x);
+int main() {
+    int password, confirmation;
+    cin >> password >> confirmation;
+
+    if (password == confirmation)
+        cout << "Right Password.";
+    else
+        cout << "Wrong Password.";
+    return 0;
+}`,
+        },
+        {
+          type: 'code',
+          id: 'ch14-p10',
+          title: 'مسئله ۱۰: محاسبهٔ توان عدد بزرگ‌تر به توان عدد کوچک‌تر',
+          sampleInput: '3 4',
+          expectedOutput: 'b^a = 64',
+          code: `#include <iostream>
+#include <cmath>
+using namespace std;
+
+int main() {
+    int a, b;
+    cin >> a >> b;
+
+    if (a > b)
+        cout << "a^b = " << pow(a, b);
+    else
+        cout << "b^a = " << pow(b, a);
     return 0;
 }`,
         },
@@ -101,44 +187,115 @@ int main() {
       blocks: [
         {
           type: 'code',
-          id: 'ch14-p11-14-15',
-          title: 'مسائل ۱۱، ۱۴ و ۱۵: چاپ ۰ تا ۱۰ با goto، فیبوناچی و عدد متقارن (Palindrome)',
-          sampleInput: '12321',
-          expectedOutput: '0 1 2 3 4 5 6 7 8 9 10 \nFib(7): 1 1 2 3 5 8 13 \nIs same.',
+          id: 'ch14-p11',
+          title: 'مسئله ۱۱: چاپ اعداد صفر تا ده با دستور goto',
+          expectedOutput: '0 1 2 3 4 5 6 7 8 9 10 ',
           code: `#include <iostream>
 using namespace std;
 
 int main() {
-    // مسئله ۱۱: حلقه با goto
-    int a = 0;
+    int number = 0;
 MyLabel:
-    if (a <= 10) {
-        cout << a << " ";
-        a++;
+    if (number <= 10) {
+        cout << number << " ";
+        number++;
         goto MyLabel;
     }
-    cout << endl;
+    return 0;
+}`,
+        },
+        {
+          type: 'code',
+          id: 'ch14-p12',
+          title: 'مسئله ۱۲: شمارش دانشجویان قبول و مردود',
+          sampleInput: '3\n18 9 10',
+          expectedOutput: 'Accepted students: 2\nRejected students: 1',
+          pdfNote: 'دستور پاک‌کردن صفحهٔ مختص ویندوز حذف شده است؛ شرط قبولی مطابق جزوه نمرهٔ ۱۰ یا بیشتر است.',
+          code: `#include <iostream>
+using namespace std;
 
-    // مسئله ۱۴: ۷ جمله فیبوناچی با while
-    int f1 = 1, f2 = 1, c, i = 1;
-    cout << "Fib(7): " << f1 << " " << f2 << " ";
-    while (i <= 5) {
-        c = f1 + f2;
-        cout << c << " ";
-        f1 = f2; f2 = c;
-        i++;
+int main() {
+    int numberOfStudents;
+    cin >> numberOfStudents;
+
+    int accepted = 0;
+    int rejected = 0;
+    for (int i = 0; i < numberOfStudents; i++) {
+        int rank;
+        cin >> rank;
+        if (rank >= 10) accepted++;
+        else rejected++;
     }
-    cout << endl;
 
-    // مسئله ۱۵: تشخیص برابری عدد با مقلوبش
-    int num, m, s = 0;
+    cout << "Accepted students: " << accepted << endl;
+    cout << "Rejected students: " << rejected;
+    return 0;
+}`,
+        },
+        {
+          type: 'code',
+          id: 'ch14-p13',
+          title: 'مسئله ۱۳: یافتن بزرگ‌ترینِ هفت عدد ورودی',
+          sampleInput: '-8 0 17 12 -3 4 11',
+          expectedOutput: 'Max in entered numbers: 17',
+          code: `#include <iostream>
+using namespace std;
+
+int main() {
+    int maxNumber;
+    cin >> maxNumber;
+
+    for (int i = 1; i < 7; i++) {
+        int number;
+        cin >> number;
+        if (number > maxNumber) maxNumber = number;
+    }
+
+    cout << "Max in entered numbers: " << maxNumber;
+    return 0;
+}`,
+        },
+        {
+          type: 'code',
+          id: 'ch14-p14',
+          title: 'مسئله ۱۴: چاپ هفت جملهٔ نخست دنبالهٔ فیبوناچی با while',
+          expectedOutput: '1 1 2 3 5 8 13',
+          code: `#include <iostream>
+using namespace std;
+
+int main() {
+    int first = 1, second = 1;
+    cout << first << " " << second;
+    int count = 2;
+    while (count < 7) {
+        int next = first + second;
+        cout << " " << next;
+        first = second;
+        second = next;
+        count++;
+    }
+    return 0;
+}`,
+        },
+        {
+          type: 'code',
+          id: 'ch14-p15',
+          title: 'مسئله ۱۵: بررسی متقارن بودن عدد با مقلوب آن',
+          sampleInput: '12321',
+          expectedOutput: 'Is same.',
+          code: `#include <iostream>
+using namespace std;
+
+int main() {
+    int num;
     cin >> num;
-    m = num;
+    int original = num;
+    int reversed = 0;
     while (num > 0) {
-        s = s * 10 + (num % 10);
+        reversed = reversed * 10 + num % 10;
         num /= 10;
     }
-    cout << (m == s ? "Is same." : "Is not same.");
+    cout << (original == reversed ? "Is same." : "Is not same.");
     return 0;
 }`,
         },
@@ -189,6 +346,55 @@ int main() {
         },
         {
           type: 'code',
+          id: 'ch14-p18',
+          title: 'مسئله ۱۸: محاسبهٔ مجموع و میانگین اعضای آرایه',
+          sampleInput: '1 2 3 4 5 6 7 8 9 10',
+          expectedOutput: 'Sum = 55\nAverage = 5.5',
+          code: `#include <iostream>
+using namespace std;
+
+int main() {
+    int values[10];
+    int sum = 0;
+    for (int i = 0; i < 10; i++) {
+        cin >> values[i];
+        sum += values[i];
+    }
+
+    double average = static_cast<double>(sum) / 10;
+    cout << "Sum = " << sum << endl;
+    cout << "Average = " << average;
+    return 0;
+}`,
+        },
+        {
+          type: 'code',
+          id: 'ch14-p19',
+          title: 'مسئله ۱۹: یافتن بزرگ‌ترین عضو ماتریس ۲×۳',
+          sampleInput: '-8 -2 -5 -7 -1 -3',
+          expectedOutput: 'Max = -1',
+          pdfNote: 'برای درست کار کردن با ورودی‌های منفی، مقدار اولیهٔ بیشینه از خانهٔ اول ماتریس گرفته شده است؛ مقداردهی اولیه با صفر پاسخ نادرست می‌داد.',
+          code: `#include <iostream>
+using namespace std;
+
+int main() {
+    int values[2][3];
+    for (int i = 0; i < 2; i++)
+        for (int j = 0; j < 3; j++)
+            cin >> values[i][j];
+
+    int maximum = values[0][0];
+    for (int i = 0; i < 2; i++)
+        for (int j = 0; j < 3; j++)
+            if (values[i][j] > maximum)
+                maximum = values[i][j];
+
+    cout << "Max = " << maximum;
+    return 0;
+}`,
+        },
+        {
+          type: 'code',
           id: 'ch14-p20',
           title: 'مسئله ۲۰: چاپ ماتریس ۴×۴ قطری (همانی)',
           expectedOutput: '1 0 0 0 \n0 1 0 0 \n0 0 1 0 \n0 0 0 1 ',
@@ -218,42 +424,127 @@ int main() {
       blocks: [
         {
           type: 'code',
-          id: 'ch14-p23-25',
-          title: 'مسائل ۲۳ و ۲۵: تابع مقلوب عدد و رسم مثلث با دو تابع بازگشتی (بدون حلقه)',
-          sampleInput: '4829',
-          expectedOutput: 'Reverse: 9284\n*\n**\n***\n****\n*****\n******',
+          id: 'ch14-p21',
+          title: 'مسئله ۲۱: محاسبهٔ توان با تابع و حلقه',
+          sampleInput: '2 5',
+          expectedOutput: 'Power result: 32',
           code: `#include <iostream>
 using namespace std;
 
-int Rev(int num) {
-    int s = 0;
-    while (num != 0) {
-        s = s * 10 + (num % 10);
-        num /= 10;
-    }
-    return s;
-}
+double power(double base, int exponent) {
+    long long count = exponent;
+    bool reciprocal = count < 0;
+    if (reciprocal) count = -count;
 
-int rowLimit = 0;
-void Star(int j) {
-    if (j == rowLimit) return;
-    cout << "*";
-    Star(j + 1);
-}
-
-void Draw() {
-    if (rowLimit == 6) return;
-    rowLimit++;
-    Star(0);
-    cout << endl;
-    Draw();
+    double result = 1;
+    for (long long i = 0; i < count; i++)
+        result *= base;
+    return reciprocal ? 1 / result : result;
 }
 
 int main() {
-    int n;
-    cin >> n;
-    cout << "Reverse: " << Rev(n) << endl;
-    Draw();
+    double base;
+    int exponent;
+    cin >> base >> exponent;
+    if (base == 0 && exponent < 0) {
+        cout << "Undefined for zero base and negative exponent.";
+        return 0;
+    }
+    cout << "Power result: " << power(base, exponent);
+    return 0;
+}`,
+        },
+        {
+          type: 'code',
+          id: 'ch14-p22',
+          title: 'مسئله ۲۲: چاپ معکوس آرایه با کمک تابع',
+          sampleInput: '1 2 3 4 5 6 7 8 9 10',
+          expectedOutput: '10 9 8 7 6 5 4 3 2 1',
+          code: `#include <iostream>
+using namespace std;
+
+void printReversed(const int values[], int size) {
+    for (int i = size - 1; i >= 0; i--)
+        cout << values[i] << (i == 0 ? '\\n' : ' ');
+}
+
+int main() {
+    int values[10];
+    for (int i = 0; i < 10; i++)
+        cin >> values[i];
+
+    printReversed(values, 10);
+    return 0;
+}`,
+        },
+        {
+          type: 'code',
+          id: 'ch14-p23',
+          title: 'مسئله ۲۳: برگرداندن عدد با یک تابع',
+          sampleInput: '4829',
+          expectedOutput: 'Reverse of number: 9284',
+          code: `#include <iostream>
+using namespace std;
+
+int reverseNumber(int number) {
+    int reversed = 0;
+    while (number != 0) {
+        reversed = reversed * 10 + number % 10;
+        number /= 10;
+    }
+    return reversed;
+}
+
+int main() {
+    int number;
+    cin >> number;
+    cout << "Reverse of number: " << reverseNumber(number);
+    return 0;
+}`,
+        },
+        {
+          type: 'code',
+          id: 'ch14-p24',
+          title: 'مسئله ۲۴: چاپ جدول ضرب با تابع',
+          description: 'هر خانهٔ جدول حاصل‌ضرب شمارهٔ سطر و ستون است؛ برنامه جدول کامل ۱۰×۱۰ را چاپ می‌کند.',
+          code: `#include <iostream>
+using namespace std;
+
+void printMultiplicationTable() {
+    for (int row = 1; row <= 10; row++) {
+        for (int column = 1; column <= 10; column++)
+            cout << row * column << (column == 10 ? '\\n' : '\\t');
+    }
+}
+
+int main() {
+    printMultiplicationTable();
+    return 0;
+}`,
+        },
+        {
+          type: 'code',
+          id: 'ch14-p25',
+          title: 'مسئله ۲۵: رسم مثلث ستاره‌ای با تابع بازگشتی',
+          expectedOutput: '*\n**\n***\n****\n*****\n******',
+          code: `#include <iostream>
+using namespace std;
+
+void printStars(int count) {
+    if (count == 0) return;
+    cout << "*";
+    printStars(count - 1);
+}
+
+void drawTriangle(int row, int rowCount) {
+    if (row > rowCount) return;
+    printStars(row);
+    cout << endl;
+    drawTriangle(row + 1, rowCount);
+}
+
+int main() {
+    drawTriangle(1, 6);
     return 0;
 }`,
         },
@@ -311,6 +602,71 @@ int main() {
 
     bool found = (strstr(str1, str2) != nullptr);
     cout << "\\"" << str2 << "\\" is " << (found ? "available." : "not available.");
+    return 0;
+}`,
+        },
+        {
+          type: 'code',
+          id: 'ch14-p30',
+          title: 'مسئله ۳۰: خواندن و نمایش محتوای فایل A.txt',
+          description: 'برای اجرای محلی، فایل A.txt را کنار برنامه قرار دهید. محیط کامپایل آنلاین این پروژه امکان بارگذاری فایل ورودی جداگانه ندارد؛ کد را می‌توان ویرایش یا کپی کرد، اما دکمهٔ اجرا غیرفعال است.',
+          pdfNote: 'به‌جای حلقهٔ `while (!eof())` از نتیجهٔ واقعی خواندن استفاده شده تا نویسهٔ پایانی دوبار پردازش نشود.',
+          runnable: false,
+          code: `#include <fstream>
+#include <iostream>
+using namespace std;
+
+int main() {
+    ifstream inputFile("A.txt");
+    if (!inputFile) {
+        cerr << "Cannot open A.txt";
+        return 1;
+    }
+
+    char character;
+    while (inputFile.get(character))
+        cout << character;
+    return 0;
+}`,
+        },
+        {
+          type: 'code',
+          id: 'ch14-p31',
+          title: 'مسئله ۳۱: کپی کردن فایل A.txt در فایل B.txt',
+          description: 'برای اجرای محلی، فایل A.txt را کنار برنامه قرار دهید. محیط کامپایل آنلاین این پروژه امکان بارگذاری فایل ورودی جداگانه ندارد؛ کد را می‌توان ویرایش یا کپی کرد، اما دکمهٔ اجرا غیرفعال است.',
+          pdfNote: 'خواندن نویسه‌به‌نویسه با بررسی موفقیت stream انجام می‌شود تا خطای الگوی `while (!eof())` در نسخهٔ جزوه تکرار نشود.',
+          runnable: false,
+          code: `#include <fstream>
+#include <iostream>
+using namespace std;
+
+int main() {
+    ifstream inputFile("A.txt", ios::binary);
+    if (!inputFile) {
+        cerr << "Cannot open A.txt";
+        return 1;
+    }
+
+    ofstream outputFile("B.txt", ios::binary);
+    if (!outputFile) {
+        cerr << "Cannot open B.txt";
+        return 1;
+    }
+
+    char character;
+    while (inputFile.get(character)) {
+        outputFile.put(character);
+        if (!outputFile) {
+            cerr << "Write to B.txt failed";
+            return 1;
+        }
+    }
+    if (!inputFile.eof()) {
+        cerr << "Read from A.txt failed";
+        return 1;
+    }
+
+    cout << "A.txt copied to B.txt";
     return 0;
 }`,
         },
