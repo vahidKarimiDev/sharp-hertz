@@ -71,9 +71,8 @@ int main() {
           title: 'مثال ۶-۱ جزوه: یافتن بزرگ‌ترین بین ۳ عدد با حافظه پویا',
           sampleInput: '2 9 4',
           expectedOutput: '9',
-          pdfNote: 'در جزوه از `<windows.h>` برای `exit(0)` استفاده شده بود؛ در استاندارد C++ تابع `exit` در `<cstdlib>` است.',
+          pdfNote: 'در C++ معمولی، اگر تخصیص حافظه با `new` شکست بخورد، استثنای `std::bad_alloc` پرتاب می‌شود؛ بنابراین بررسی اشاره‌گر با `if (!p)` لازم نیست.',
           code: `#include <iostream>
-#include <cstdlib>
 using namespace std;
 
 int main() {
@@ -81,9 +80,6 @@ int main() {
     p = new int;
     q = new int;
     r = new int;
-
-    if (!p || !q || !r)
-        exit(0);
 
     cin >> *p >> *q >> *r;
     maxVal = *p;

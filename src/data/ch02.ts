@@ -46,7 +46,7 @@ export const ch02: Chapter = {
           id: 'ch2-ex-2-1',
           title: 'مثال ۲-۱ جزوه: چاپ پیغام در صورت زوج بودن عدد',
           sampleInput: '4',
-          expectedOutput: 'Adad zoj ast (Even)',
+          expectedOutput: 'عدد زوج است (Even)',
           pdfNote: 'برای نمایش بدون مشکل در همه ترمینال‌ها (از جمله مرورگر و cmd)، متن خروجی با الفبای انگلیسی/فینگیلیش هم‌ارز نیز قابل چاپ است.',
           code: `#include <iostream>
 using namespace std;
@@ -137,6 +137,12 @@ int main() {
             ['700 <= sal < 1000', '٪۷'],
             ['1000 <= sal', '٪۱۰'],
           ],
+        },
+        {
+          type: 'callout',
+          variant: 'info',
+          title: 'خواندن بازه‌ها',
+          text: 'بازه‌های جدول به زبان ریاضی نوشته شده‌اند. در C++ مقایسهٔ زنجیره‌ای مثل `500 <= sal < 700` درست کار نمی‌کند؛ به‌جای آن از شرط‌های جداگانه یا `else if` استفاده می‌کنیم.',
         },
         {
           type: 'code',

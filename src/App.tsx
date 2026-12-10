@@ -15,12 +15,14 @@ import {
   Code2,
   MessageCircle,
   ExternalLink,
+  Pencil,
 } from 'lucide-react';
 import { CHAPTERS } from './data/chapters';
 import { BlockRenderer } from './components/BlockRenderer';
 import { ExercisesSection } from './components/ExercisesSection';
 import { QuizSection } from './components/QuizSection';
 import { RichText } from './components/RichText';
+import { PageAnnotations } from './components/PageAnnotations';
 import type { ContentBlock } from './types/lesson';
 import { createChapterPageUrl, createChatGptTutorUrl } from './utils/chatgptTutor';
 
@@ -114,6 +116,7 @@ export function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [chatGptModalOpen, setChatGptModalOpen] = useState(false);
+  const [pageAnnotationsOpen, setPageAnnotationsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [showScrollTop, setShowScrollTop] = useState(false);
 
@@ -154,6 +157,7 @@ export function App() {
         setSearchOpen(false);
         setSidebarOpen(false);
         setChatGptModalOpen(false);
+        setPageAnnotationsOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -794,6 +798,23 @@ export function App() {
       )}
 
       {/* Floating Scroll to Top on Mobile */}
+      <button
+        type="button"
+        onClick={() => setPageAnnotationsOpen(true)}
+        aria-label="نوشتن روی صفحه"
+        title="نوشتن روی صفحه"
+        className="fixed bottom-4 right-4 z-30 inline-flex h-11 items-center gap-2 rounded-full border border-teal-700/20 bg-white px-3.5 text-sm font-semibold text-teal-800 shadow-lg transition hover:bg-teal-50 dark:border-teal-400/20 dark:bg-slate-900 dark:text-teal-200 dark:hover:bg-slate-800"
+      >
+        <Pencil className="h-4 w-4" />
+        <span>نوشتن</span>
+      </button>
+      {pageAnnotationsOpen && (
+        <PageAnnotations
+          key={chapter.id}
+          chapterId={chapter.id}
+          onClose={() => setPageAnnotationsOpen(false)}
+        />
+      )}
       {showScrollTop && (
         <button
           type="button"

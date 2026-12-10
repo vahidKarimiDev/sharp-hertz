@@ -126,7 +126,7 @@ class Test {
 public:
     Test(int x = 0, int y = 0) : a(x), b(y) {}
     // پیش افزایشی: ++T
-    Test operator++() {
+    Test& operator++() {
         a++;
         b++;
         return *this;
